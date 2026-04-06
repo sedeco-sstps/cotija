@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendario de Trabajo — Cotija 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --g:#7a142d;--g2:#5a0f21;--g3:#c0234a;--g-pale:#fdf2f5;
+  --gold:#b8860b;--gold-l:#fdf3d8;
+  --bg:#f7f5f2;--surface:#fff;--border:#e8e4df;
+  --text:#18181b;--muted:#71717a;--light:#a1a1aa;
+}
+body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* ── TOPBAR ─────────────────────────────── */
+.topbar{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:0 32px;
+  height:56px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  position:sticky;top:0;z-index:50;
+}
+.brand{font-size:14px;font-weight:700;color:var(--g2);letter-spacing:-.01em;}
+.brand-sub{font-size:10px;color:var(--light);font-weight:400;letter-spacing:.02em;margin-top:1px;}
+.topbar-sep{width:1px;height:28px;background:var(--border);margin:0 8px;}
+.tabs{display:flex;gap:4px;margin-left:auto;}
+.tab-btn{
+  font-family:'Montserrat',sans-serif;
+  font-size:11px;font-weight:600;
+  padding:7px 16px;border-radius:8px;border:none;
+  cursor:pointer;transition:all .15s;letter-spacing:.01em;
+  color:var(--muted);background:transparent;
+}
+.tab-btn:hover{background:var(--bg);}
+.tab-btn.active{background:var(--g);color:#fff;}
+
+/* ── PAGE ───────────────────────────────── */
+.page{max-width:900px;margin:0 auto;padding:40px 32px 80px;}
+
+/* ── PANEL HEADER ───────────────────────── */
+.panel-head{margin-bottom:48px;}
+.panel-title{font-size:32px;font-weight:800;color:var(--g2);letter-spacing:-.03em;line-height:1.1;}
+.panel-meta{font-size:12px;color:var(--muted);margin-top:6px;font-weight:400;}
+.chips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.chip{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:4px 12px;border-radius:99px;}
+.chip-e{background:var(--g-pale);color:var(--g);}
+.chip-h{background:var(--gold-l);color:var(--gold);}
+.tip{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--light);margin-top:12px;font-weight:500;}
+
+/* ── PANEL VISIBILITY ───────────────────── */
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* ── VERTICAL TIMELINE ──────────────────── */
+.timeline{
+  position:relative;
+  padding-left:0;
+}
+
+/* vertical line through the dots */
+.timeline::before{
+  content:'';
+  position:absolute;
+  left:calc(140px + 11px);
+  top:0; bottom:0;
+  width:2px;
+  background:var(--g);
+  z-index:0;
+}
+
+/* ── EACH ROW ───────────────────────────── */
+.tl-row{
+  display:grid;
+  grid-template-columns:140px 24px 1fr;
+  align-items:flex-start;
+  gap:0;
+  position:relative;
+  z-index:1;
+  margin-bottom:0;
+  cursor:pointer;
+}
+.tl-row:last-child{margin-bottom:0;}
+
+/* left: semana label */
+.tl-left{
+  text-align:right;
+  padding-right:24px;
+  padding-top:0;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:1px;
+  padding-bottom:44px;
+}
+.tl-sem{
+  font-size:28px;
+  font-weight:800;
+  color:var(--g);
+  line-height:1;
+  letter-spacing:-.04em;
+}
+.tl-date{
+  font-size:10px;
+  color:var(--light);
+  font-weight:500;
+  letter-spacing:.01em;
+  white-space:nowrap;
+}
+
+/* center: dot */
+.tl-dot-col{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  position:relative;
+  z-index:2;
+  padding-top:2px;
+}
+.dot{
+  width:24px;height:24px;
+  border-radius:50%;
+  background:var(--surface);
+  border:2.5px solid var(--g);
+  flex-shrink:0;
+  transition:background .18s, transform .18s;
+  position:relative;z-index:3;
+}
+.dot.gold{
+  width:28px;height:28px;
+  background:var(--gold);
+  border-color:var(--gold);
+  margin:-2px;
+}
+.tl-row:hover .dot,
+.tl-row.open .dot{background:var(--g);transform:scale(1.15);}
+.tl-row:hover .dot.gold,
+.tl-row.open .dot.gold{background:#d4a00e;transform:scale(1.1);}
+
+/* right: content */
+.tl-right{
+  padding-left:24px;
+  padding-bottom:44px;
+}
+.tl-label{
+  font-size:16px;
+  font-weight:700;
+  color:var(--text);
+  line-height:1.2;
+  padding-top:1px;
+  letter-spacing:-.01em;
+}
+.tl-label.gold-t{color:var(--gold);}
+
+/* bullets — hidden by default */
+.tl-bullets{
+  display:none;
+  margin-top:14px;
+}
+.tl-row.open .tl-bullets{display:block;}
+
+.tl-bullets ul{
+  list-style:none;
+  display:flex;flex-direction:column;gap:8px;
+}
+.tl-bullets li{
+  font-size:12.5px;
+  color:var(--muted);
+  padding-left:20px;
+  position:relative;
+  line-height:1.5;
+  font-weight:400;
+}
+.tl-bullets li::before{
+  content:'';
+  position:absolute;
+  left:0;top:6px;
+  width:8px;height:8px;
+  border-radius:50%;
+  background:var(--g3);
+}
+.tl-row.open.gold-row .tl-bullets li::before{background:var(--gold);}
+
+/* open state: extra bg strip */
+.tl-right-open{
+  background:transparent;
+  border-radius:12px;
+  padding:14px 16px;
+  margin-left:-16px;
+  margin-top:-14px;
+  transition:background .2s;
+}
+.tl-row.open .tl-right-open{background:var(--surface);border:1px solid var(--border);}
+.tl-row.open.gold-row .tl-right-open{border-color:#e8d090;}
+
+/* ── LEGEND ─────────────────────────────── */
+.legend{
+  display:flex;gap:24px;flex-wrap:wrap;
+  margin-top:48px;padding-top:24px;
+  border-top:1px solid var(--border);
+}
+.leg{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);font-weight:500;}
+.leg-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;}
+
+/* ── MOBILE ─────────────────────────────── */
+@media(max-width:600px){
+  .page{padding:28px 20px 60px;}
+  .topbar{padding:0 20px;}
+  .panel-title{font-size:24px;}
+  .timeline::before{left:calc(80px + 11px);}
+  .tl-row{grid-template-columns:80px 24px 1fr;}
+  .tl-sem{font-size:20px;}
+  .tl-left{padding-right:16px;}
+  .tl-right{padding-left:16px;}
+  .tl-label{font-size:14px;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="brand">Proyectos Cotija</div>
+    <div class="brand-sub">Michoacán · 2026</div>
+  </div>
+  <div class="topbar-sep"></div>
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-queso" onclick="setTab('queso')">Fábrica de quesos</button>
+    <button class="tab-btn" id="tab-cocina" onclick="setTab('cocina')">Cocina y restaurante</button>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- ════════════════════════
+     PANEL: FÁBRICA DE QUESOS
+════════════════════════ -->
+<div class="panel active" id="panel-queso">
+  <div class="panel-head">
+    <div class="panel-title">Fábrica de quesos cotija</div>
+    <div class="panel-meta">Abril – Julio 2026 &nbsp;·&nbsp; 13 semanas &nbsp;·&nbsp; Cotija, Michoacán</div>
+    <div class="chips">
+      <span class="chip chip-e">8 etapas</span>
+      <span class="chip chip-h">2 hitos clave</span>
+    </div>
+    <div class="tip">
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5.5" stroke="#a1a1aa" stroke-width="1.1"/><line x1="6.5" y1="4.5" x2="6.5" y2="7.5" stroke="#a1a1aa" stroke-width="1.2" stroke-linecap="round"/><circle cx="6.5" cy="9.5" r=".6" fill="#a1a1aa"/></svg>
+      Clic en cada semana para ver el detalle
+    </div>
+  </div>
+
+  <div class="timeline">
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S1</span><span class="tl-date">7–11 abr</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Arranque y diagnóstico</div>
+          <div class="tl-bullets"><ul>
+            <li>Visita / consulta a quesería referente (benchmarking)</li>
+            <li>Levantamiento topográfico del terreno en Cotija</li>
+            <li>Análisis de servicios: agua, CFE, drenaje, acceso vehicular</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S2</span><span class="tl-date">14–18 abr</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Proyecto ejecutivo</div>
+          <div class="tl-bullets"><ul>
+            <li>Elaboración de planos y programa de obra civil</li>
+            <li>Presupuesto de acondicionamiento de terreno</li>
+            <li>Definición: materiales locales vs. foráneos (Los Reyes / Sahuayo)</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S3</span><span class="tl-date">22–25 abr</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Trámites y cotizaciones</div>
+          <div class="tl-bullets"><ul>
+            <li>Aviso de Funcionamiento COFEPRIS — trámite digital</li>
+            <li>Cotización de equipo quesero (tina, prensa, moldes, báscula)</li>
+            <li>Mínimo 2 proveedores — flete hasta Cotija incluido</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row gold-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem" style="color:var(--gold);">S4</span><span class="tl-date">28 abr–2 may</span></div>
+      <div class="tl-dot-col"><div class="dot gold"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label gold-t">Decisión de inversión</div>
+          <div class="tl-bullets"><ul>
+            <li>Análisis comparativo de cotizaciones de equipo</li>
+            <li>Autorización formal de inversión en fábrica y equipo</li>
+            <li>Orden de compra de equipo quesero colocada</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S5<br>–S8</span><span class="tl-date">5 may–30 may</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Obra civil — 4 semanas</div>
+          <div class="tl-bullets"><ul>
+            <li>Limpieza, nivelación y compactación del terreno</li>
+            <li>Piso industrial con pendiente para drenaje</li>
+            <li>Red eléctrica trifásica, hidráulica y sanitaria</li>
+            <li>Muros perimetrales, estructura y techo de nave</li>
+            <li>Materiales especializados desde Los Reyes / Sahuayo</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S9<br>–S10</span><span class="tl-date">2 jun–13 jun</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Área de producción — 2 semanas</div>
+          <div class="tl-bullets"><ul>
+            <li>Piso de resina epoxi (cuadrilla especializada foránea)</li>
+            <li>Aislamiento y sistema de control ambiental</li>
+            <li>Acabados sanitarios y entrega de obra civil</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S11</span><span class="tl-date">16–20 jun</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Equipamiento y equipo humano</div>
+          <div class="tl-bullets"><ul>
+            <li>Recepción e instalación de equipo quesero en Cotija</li>
+            <li>Pruebas hidráulicas y eléctricas</li>
+            <li>Contratación de maestro quesero (región serrana Mich./Jal.)</li>
+            <li>Definición de proveedor de leche cruda de bovino</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S12</span><span class="tl-date">23–27 jun</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Pruebas de operación</div>
+          <div class="tl-bullets"><ul>
+            <li>Calibración de procesos y parámetros de producción</li>
+            <li>Verificación de Buenas Prácticas de Manufactura</li>
+            <li>Ajuste de recetas previo a inspección COFEPRIS</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row gold-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem" style="color:var(--gold);">S13</span><span class="tl-date">30 jun–4 jul</span></div>
+      <div class="tl-dot-col"><div class="dot gold"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label gold-t">Fábrica operativa</div>
+          <div class="tl-bullets"><ul>
+            <li>Fábrica construida, equipada y con personal en Cotija</li>
+            <li>Aviso de Funcionamiento COFEPRIS activo</li>
+            <li>Inicio de producción de queso cotija</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:#fff;border:2.5px solid var(--g);"></div>Etapa / actividad</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--gold);"></div>Hito clave</div>
+  </div>
+</div>
+
+<!-- ════════════════════════
+     PANEL: COCINA Y RESTAURANTE
+════════════════════════ -->
+<div class="panel" id="panel-cocina">
+  <div class="panel-head">
+    <div class="panel-title">Cocina y restaurante</div>
+    <div class="panel-meta">Abril – Julio 2026 &nbsp;·&nbsp; 14 semanas &nbsp;·&nbsp; Cotija, Michoacán</div>
+    <div class="chips">
+      <span class="chip chip-e">9 etapas</span>
+      <span class="chip chip-h">2 hitos clave</span>
+    </div>
+    <div class="tip">
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5.5" stroke="#a1a1aa" stroke-width="1.1"/><line x1="6.5" y1="4.5" x2="6.5" y2="7.5" stroke="#a1a1aa" stroke-width="1.2" stroke-linecap="round"/><circle cx="6.5" cy="9.5" r=".6" fill="#a1a1aa"/></svg>
+      Clic en cada semana para ver el detalle
+    </div>
+  </div>
+
+  <div class="timeline">
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S1</span><span class="tl-date">7–11 abr</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Definición del menú</div>
+          <div class="tl-bullets"><ul>
+            <li>Platillos, recetas y gramajes</li>
+            <li>Costo de materia prima por platillo</li>
+            <li>Food cost objetivo: 28–35%</li>
+            <li>Queso cotija como ingrediente estrella</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S2</span><span class="tl-date">14–18 abr</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Concepto gastronómico</div>
+          <div class="tl-bullets"><ul>
+            <li>Tipo de cocina derivado del menú</li>
+            <li>Propuesta de valor y perfil del comensal</li>
+            <li>Precio promedio y ambiente del restaurante</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S3</span><span class="tl-date">22–25 abr</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Cotizaciones</div>
+          <div class="tl-bullets"><ul>
+            <li>Solicitud formal a constructora en Cotija</li>
+            <li>Programa de necesidades: cocina, comedor, bodega, sanitarios</li>
+            <li>Lista de equipo de cocina + RFQ a proveedores</li>
+            <li>Cotizar flete de equipos hasta Cotija</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row gold-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem" style="color:var(--gold);">S4</span><span class="tl-date">28 abr–2 may</span></div>
+      <div class="tl-dot-col"><div class="dot gold"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label gold-t">Decisión de inversión</div>
+          <div class="tl-bullets"><ul>
+            <li>Análisis de cotización de constructora</li>
+            <li>Comparativo de cotizaciones de equipo de cocina</li>
+            <li>Autorización formal + anticipo del 30–40%</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S5</span><span class="tl-date">5–9 may</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Inicio de obra</div>
+          <div class="tl-bullets"><ul>
+            <li>Firma de contrato con constructora en Cotija</li>
+            <li>Licencia de construcción municipal y uso de suelo</li>
+            <li>Trazo, excavación y cimentación</li>
+            <li>Tramitación de licencias: COFEPRIS, RFC, gas LP</li>
+            <li>Orden de compra de equipo de cocina</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S6<br>–S8</span><span class="tl-date">12 may–30 may</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Obra civil — 3 semanas</div>
+          <div class="tl-bullets"><ul>
+            <li>Cimentación, muros y techo</li>
+            <li>Instalaciones: eléctrica 220V, gas, hidráulica, drenaje</li>
+            <li>Trampa de grasa obligatoria en drenaje de cocina</li>
+            <li>Revisión y autorización para avanzar a acabados</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S9<br>–S10</span><span class="tl-date">2 jun–13 jun</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Acabados — 2 semanas</div>
+          <div class="tl-bullets"><ul>
+            <li>Azulejo en cocina: piso y pared hasta 2m (obligatorio)</li>
+            <li>Pintura lavable en paredes y techos</li>
+            <li>Pisos, ventanas e iluminación en sala comedor</li>
+            <li>Contratación y pre-capacitación de personal</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S11</span><span class="tl-date">16–20 jun</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Entrega y equipamiento</div>
+          <div class="tl-bullets"><ul>
+            <li>Entrega formal de obra con firma de finiquito</li>
+            <li>Instalación de equipo de cocina (gas, 220V, extractor)</li>
+            <li>Mobiliario de sala: mesas, sillas, barra</li>
+            <li>Sistema POS/TPV y extintor tipo K</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S12</span><span class="tl-date">23–27 jun</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Pruebas operativas</div>
+          <div class="tl-bullets"><ul>
+            <li>Mise en place y ensayos de todos los platillos</li>
+            <li>Calibración de tiempos de servicio</li>
+            <li>Verificación sanitaria NOM-251-SSA1 y checklist APPCC</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem">S13</span><span class="tl-date">30 jun–4 jul</span></div>
+      <div class="tl-dot-col"><div class="dot"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label">Soft opening</div>
+          <div class="tl-bullets"><ul>
+            <li>Invitados de confianza: familia, amigos, proveedores</li>
+            <li>Detección de fallas en servicio y carta</li>
+            <li>Ajustes finales antes de apertura oficial</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-row gold-row" onclick="toggle(this)">
+      <div class="tl-left"><span class="tl-sem" style="color:var(--gold);">S14</span><span class="tl-date">7–11 jul</span></div>
+      <div class="tl-dot-col"><div class="dot gold"></div></div>
+      <div class="tl-right">
+        <div class="tl-right-open">
+          <div class="tl-label gold-t">Apertura oficial</div>
+          <div class="tl-bullets"><ul>
+            <li>Apertura al público en Cotija, Michoacán</li>
+            <li>Licencias y permisos en regla</li>
+            <li>Personal certificado en Manipulación de Alimentos</li>
+            <li>Cocina equipada y operativa</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:#fff;border:2.5px solid var(--g);"></div>Etapa / actividad</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--gold);"></div>Hito clave</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function setTab(t){
+  ['queso','cocina'].forEach(id=>{
+    document.getElementById('panel-'+id).classList.toggle('active',id===t);
+    document.getElementById('tab-'+id).classList.toggle('active',id===t);
+  });
+  document.querySelectorAll('.tl-row.open').forEach(r=>r.classList.remove('open'));
+}
+function toggle(row){
+  const was=row.classList.contains('open');
+  document.querySelectorAll('.tl-row.open').forEach(r=>r.classList.remove('open'));
+  if(!was)row.classList.add('open');
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.tl-row'))
+    document.querySelectorAll('.tl-row.open').forEach(r=>r.classList.remove('open'));
+});
+</script>
+</body>
+</html>
